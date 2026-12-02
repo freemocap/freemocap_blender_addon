@@ -39,9 +39,6 @@ def set_armature_rest_pose(
             # If the armature is a metahuman, move the metacarpals using the offset info
             # if rest_pose_type == 'metahuman':
             #     if bone.name in ['palm.01.L', 'palm.02.L', 'palm.03.L', 'palm.04.L'] and 'position_offset' in rest_pose_rotations[bone.name].keys():
-            #         print("Bone head position:", bone.head)
-            #         print("Bone tail position:", bone_info[bone.name]['tail_position'])
-            #         print("Bone length:", bone_info[bone.name]['length'])
             #         # Get the offset distance from the hand bone head
             #         offset_distance = rest_pose_rotations[bone.name]['position_offset']['wrist_newbonehead_to_wrist_mcp_ratio'] * bone_info[bone.name]['length']
             #         # Create the offset vector
@@ -58,9 +55,6 @@ def set_armature_rest_pose(
             #         )
             #         # Update the bone length
             #         bone_info[bone.name]['length'] = rest_pose_rotations[bone.name]['position_offset']['newbonehead_mcp_to_wrist_mcp_ratio'] * bone_info[bone.name]['length']
-            #         print("Bone head position:", bone.head)
-            #         print("Bone tail position:", bone_info[bone.name]['tail_position'])
-            #         print("Bone length:", bone_info[bone.name]['length'])
 
             bone_vector = Vector(
                 [0, 0, bone_info[bone.name]['length']]

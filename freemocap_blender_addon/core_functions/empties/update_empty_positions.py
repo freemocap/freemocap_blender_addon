@@ -66,8 +66,6 @@ def update_empty_velocities(recording_fps,
         for object in bpy.data.objects:
             if object.type == 'EMPTY' and object.name != 'freemocap_origin_axes' and object.name != 'world_origin' and object.name != '_full_body_center_of_mass':
                 # Save the speed of the empty based on the recording fps and the distance to the position of the empty in the previous frame
-                # print('length:' + str(len(empty_positions[object.name]['x'])))
-                # print('frame:'+str(frame))
                 current_frame_position = \
                     (EMPTY_POSITIONS[object.name]['x'][frame - 1], EMPTY_POSITIONS[object.name]['y'][frame - 1],
                      EMPTY_POSITIONS[object.name]['z'][frame - 1])

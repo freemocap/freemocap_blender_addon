@@ -26,7 +26,6 @@ def scale_vertex_groups(target_mesh, vertex_groups, bone_info):
             end_vertex_group_index = target_mesh.vertex_groups[vertex_group + end_sufix].index
         except KeyError:
             # Handle the case where the vertex group does not exist
-            # print(f"The vertex group '{vertex_group}_end' does not exist.")
             end_vertex_group_index = None
 
         # Find the origin and end vertices

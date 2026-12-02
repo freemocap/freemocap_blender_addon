@@ -17,12 +17,10 @@ def reduce_shakiness(recording_fps: float = 30):
     # for f in range(150, 157):
     #     empty_speed         = empty_speeds['left_wrist']['speed'][f-1]
     #     acceleration        = (empty_speed - empty_speeds['left_wrist']['speed'][f-2]) / seconds_per_frame
-    #     print('left_wrist frame ' + str(f) + ' speed: ' + str(empty_speed) + ' acceleration: ' + str(acceleration))
 
     # for f in range(1160, 1180):
     #     empty_speed         = empty_speeds['right_wrist']['speed'][f-1]
     #     acceleration        = (empty_speed - empty_speeds['right_wrist']['speed'][f-2]) / seconds_per_frame
-    #     print('right_wrist frame ' + str(f) + ' speed: ' + str(empty_speed) + ' acceleration: ' + str(acceleration))
 
     for empty in EMPTY_POSITIONS:
         for frame_index in range(1, len(EMPTY_VELOCITIES[empty]['speed']) - 2):
@@ -60,10 +58,3 @@ def reduce_shakiness(recording_fps: float = 30):
                 if direction_addition_length < 0.02:
                     print(empty + ":" + str(frame_index + 1) + ": shake")
 
-                # print(empty_position)
-                # print(empty_position_prev)
-                # print(empty_direction)
-                # print(empty_direction_next)
-                # print(direction_addition)
-                # print(m.dist((0,0,0), direction_addition))
-                # print('right_wrist frame ' + str(frame_index + 1) + ' speed: ' + str(empty_speed) + ' acceleration: ' + str(acceleration))

@@ -25,7 +25,6 @@ def translate_empty_and_its_children(empty_name: str,
         bpy.data.objects[empty_name].animation_data.action.fcurves[2].keyframe_points[frame_index].co[1] = delta[2]
     except:
         # Empty does not exist or does not have animation data
-        # print('Empty ' + empty + ' does not have animation data on frame ' + str(frame_index))
         pass
 
     # If empty has children then call this function for every child

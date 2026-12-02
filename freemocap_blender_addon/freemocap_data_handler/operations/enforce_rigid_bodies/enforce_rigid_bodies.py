@@ -28,7 +28,6 @@ def enforce_rigid_bodies(handler: FreemocapDataHandler) -> FreemocapDataHandler:
     # If the bone length is outside the interval, adjust the coordinates of the tail empty and its children so the new bone length is at the border of the interval
 
     for name, bone in bones.items():
-        # print(f"Enforcing rigid length for bone: {name}...")
 
         desired_length = bone.median
 
