@@ -12,7 +12,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
-from ..utilities.video_files import video_paths
+from ..utilities.video_files import capture_camera_video, plane_videos, take_cameras
 
 
 def asset_segments():
@@ -158,9 +158,7 @@ def native_skelly(result):
 
 def videos(result, parent):
     """Direct mesh/material construction works without optional Blender add-ons."""
-    root = Path(result['data']['path']).parent
-    folders = [root / n for n in ('annotated_videos', 'synchronized_videos') if (root / n).is_dir()]
-    paths = next((found for found in map(video_paths, folders) if found), [])
+    paths = plane_videos(Path(result['data']['path']).parent, result['data']['run_id'])
     objects = []
     for index, path in enumerate(paths):
         image = bpy.data.images.load(str(path), check_existing=True)
@@ -200,7 +198,8 @@ def videos(result, parent):
 
 def cameras(result, parent):
     objects = []
-    folder = Path(result['data']['path']).parent / 'synchronized_videos'
+    folder = Path(result['data']['path']).parent
+    take = take_cameras(folder)
     for camera in result['data']['camera_geometry']:
         datablock = bpy.data.cameras.new('Capture_' + camera['id'])
         obj = bpy.data.objects.new(datablock.name, datablock)
@@ -219,8 +218,8 @@ def cameras(result, parent):
         datablock.display_size = .15
         obj['camera_id'] = camera['id']
         obj['calibration'] = json.dumps(camera)
-        path = folder / Path(camera['id']).name
-        if path.is_file():
+        path = capture_camera_video(folder, camera, take)
+        if path is not None:
             background = datablock.background_images.new()
             background.source = 'MOVIE_CLIP'
             background.clip = bpy.data.movieclips.load(str(path), check_existing=True)
