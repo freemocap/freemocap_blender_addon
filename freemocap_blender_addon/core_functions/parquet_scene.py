@@ -12,6 +12,8 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
+from ..utilities.video_files import video_paths
+
 
 def asset_segments():
     mapping = dict(face='skull', pelvis='pelvis', spine='sacrolumbar',
@@ -157,12 +159,9 @@ def native_skelly(result):
 def videos(result, parent):
     """Direct mesh/material construction works without optional Blender add-ons."""
     root = Path(result['data']['path']).parent
-    folder = next((root / n for n in ('annotated_videos', 'synchronized_videos')
-                   if (root / n).is_dir() and any(p.suffix.lower() == '.mp4' for p in (root / n).iterdir())), None)
+    folders = [root / n for n in ('annotated_videos', 'synchronized_videos') if (root / n).is_dir()]
+    paths = next((found for found in map(video_paths, folders) if found), [])
     objects = []
-    if folder is None:
-        return objects
-    paths = sorted(p for p in folder.iterdir() if p.suffix.lower() == '.mp4')
     for index, path in enumerate(paths):
         image = bpy.data.images.load(str(path), check_existing=True)
         if not image.size[0] or not image.size[1]:

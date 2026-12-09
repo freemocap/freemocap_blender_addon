@@ -52,7 +52,7 @@ def snapshot(prepared_root, dataset, output):
     media = []
     for folder in ('synchronized_videos', 'annotated_videos'):
         for video in sorted((recording / folder).glob('*')):
-            if video.suffix.lower() != '.mp4':
+            if video.suffix.lower() not in ('.mp4', '.mkv') or video.name.startswith('.'):
                 continue
             copy = output / folder / video.name
             copy.parent.mkdir(exist_ok=True)
