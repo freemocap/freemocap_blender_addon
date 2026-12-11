@@ -4,6 +4,7 @@ import math
 from mathutils import Matrix, Quaternion
 
 from ...utilities.dependencies import load_toml
+from ...utilities.video_files import video_paths
 
 # Assumed fixed sensor width in mm becuase the variable is the focal length
 DEFAULT_SENSOR_WIDTH = 36.0 # Same as Blender default
@@ -139,7 +140,7 @@ def add_capture_cameras(
     # So in the calibration file there is no link between the calibration camera videos
     # and the final capture videos
     synchronized_videos_folder = os.path.join(recording_folder, 'synchronized_videos')
-    synchronized_videos = [f for f in os.listdir(synchronized_videos_folder) if f.endswith('.mp4')]
+    synchronized_videos = [path.name for path in video_paths(synchronized_videos_folder)]
     
     # Sort videos to ensure consistent ordering (they should be named like cam_01.mp4, cam_02.mp4, etc.)
     synchronized_videos.sort()
