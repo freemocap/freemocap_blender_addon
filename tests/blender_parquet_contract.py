@@ -21,7 +21,14 @@ def run(package, output):
     channels = [dict(identity, kind=k, names=['a', 'b'] if k == 'LANDMARKS_3D' else ['root', 'child'],
                      components=dict.fromkeys('wxyz' if k == 'ROTATIONS_WORLD' else 'xyz', '1' if k == 'ROTATIONS_WORLD' else 'mm'))
                 for k in ('LANDMARKS_3D', 'SEGMENT_ORIGINS', 'ROTATIONS_WORLD')]
+    color_identity = dict(source='keypoint_model:test', sensor_group='test', reference_frame='world')
+    color_names = ['color_markers.red', 'color_markers.green']
+    channels.append(dict(color_identity, kind='COLOR_MARKERS_3D', names=color_names,
+                         components=dict.fromkeys(('x', 'y', 'z'), 'mm')))
     run = dict(channels=channels, reference_frames=dict(world=dict(basis='blender_x_right_y_forward_z_up')),
+               sources={'keypoint_model:test': dict(kind='tracker', definition=dict(color_markers=[
+                   dict(name='red', target_color_rgb=[255, 0, 0]),
+                   dict(name='green', target_color_rgb=[0, 255, 0])]))},
                models=dict(standard_human=model), scale_fits=[dict(identity, units='mm', fit=dict(segment_scales=dict(root=1000., child=1000.)))])
     descriptor = dict(schema_version=1, selected_run_id=4, runs={'4': run})
     rows = []
@@ -35,6 +42,12 @@ def run(package, output):
                         value = None
                     rows.append(dict(identity, channel=channel['kind'], frame_number=frame, timestamp_s=frame / 30.,
                                      name=name, component=component, value=value, units=channel['components'][component], run_id=4))
+    for frame in range(7, 10):
+        for name in color_names:
+            for component, value in zip(('x', 'y', 'z'), (100., frame * 100., 200.)):
+                rows.append(dict(color_identity, channel='COLOR_MARKERS_3D', frame_number=frame,
+                                 timestamp_s=frame / 30., name=name, component=component,
+                                 value=value, units='mm', run_id=4))
     path = output / 'contract_data.parquet'
     def write(meta=descriptor, values=rows):
         # Reverse rows to ensure import depends on keys, not physical ordering.
@@ -43,6 +56,11 @@ def run(package, output):
     write()
     data = reader.read_recording(path)
     np.testing.assert_allclose(data['channels']['LANDMARKS_3D']['b'][0], [1., .7, 3.])
+    color_data = reader.read_color_markers(path)
+    assert color_data is not None
+    assert set(color_data['markers']) == {'red', 'green'}
+    np.testing.assert_allclose(color_data['markers']['red'][0], [.1, .7, .2])
+    assert color_data['colors']['red'] == (255, 0, 0)
     failures = []
     def rejects(label, meta=descriptor, values=rows, **kwargs):
         write(meta, values)
@@ -84,6 +102,9 @@ def run(package, output):
     assert scene['segments']['root'].hide_viewport
     assert scene['rig'].pose.bones['child']['sample_valid']
     assert not scene['rig'].pose.bones['root']['sample_valid']
+    assert set(scene['color_markers']) == {'red', 'green'}
+    assert bpy.data.objects['red_sphere'].parent == bpy.data.objects['red']
+    np.testing.assert_allclose(bpy.data.materials['red_color_marker_material'].diffuse_color[:3], (1., 0., 0.))
     # Exercise the real public export API, then reload its actual saved result.
     blend_folder = output / 'custom-blend-destination'
     blend_folder.mkdir(exist_ok=True)

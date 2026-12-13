@@ -10,7 +10,7 @@ import bpy
 import numpy as np
 from mathutils import Quaternion, Vector
 
-from ..freemocap_data_handler.parquet_recording import read_recording
+from ..freemocap_data_handler.parquet_recording import read_color_markers, read_recording
 
 
 def curves(obj):
@@ -65,6 +65,38 @@ def trajectory(name, values, frames, parent, quaternion=None):
         animate(fc, 'rotation_quaternion', frames,
                 np.where(valid[:, None], quaternion, [1., 0., 0., 0.]))
     return obj
+
+
+def color_marker_objects(data, root, radius=0.02):
+    """Build keyframed empties with one coloured sphere per marker.
+
+    The empty carries the recorded trajectory; the sphere is a visual child so
+    the recorded coordinates stay unchanged.
+    """
+    parent = empty('color_tracking_markers_parent', root)
+    frames = data['frames']
+    markers = {}
+    for name, values in data['markers'].items():
+        marker = trajectory(name, values, frames, parent)
+        marker['color_marker_name'] = name
+        rgb = data['colors'].get(name, (200, 200, 200))
+        marker['color_rgb'] = list(rgb)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=radius, location=(0., 0., 0.))
+        sphere = bpy.context.active_object
+        sphere.name = name + '_sphere'
+        sphere.parent = marker
+        sphere.location = (0., 0., 0.)
+        rgba = (rgb[0] / 255., rgb[1] / 255., rgb[2] / 255., 1.)
+        sphere.color = rgba
+        material = bpy.data.materials.new(name=name + '_color_marker_material')
+        material.use_nodes = True
+        principled = material.node_tree.nodes.get('Principled BSDF')
+        if principled is not None:
+            principled.inputs['Base Color'].default_value = rgba
+        material.diffuse_color = rgba
+        sphere.data.materials.append(material)
+        markers[name] = marker
+    return markers
 
 
 def legacy_trajectories(data):
@@ -193,6 +225,7 @@ def load_parquet(path, *, route='parquet_segments', trajectory_channel='LANDMARK
         raise ValueError('Saved segment poses retain the recorded model frame; A-pose requires the constraints route')
     data = read_recording(path, trajectory_channel=trajectory_channel, segments=native,
                           run_id=run_id, sensor_group=sensor_group)
+    color_data = read_color_markers(path, run_id=data['run_id'], sensor_group=data['sensor_group'])
     frames = data['frames']
     if not np.array_equal(frames, np.arange(frames[0], frames[0] + len(frames))) or frames[0] < 0:
         raise ValueError('This loader requires contiguous, nonnegative source frame numbers')
@@ -218,9 +251,11 @@ def load_parquet(path, *, route='parquet_segments', trajectory_channel='LANDMARK
         parent = empty('landmarks_empties_parent' if trajectory_channel == 'LANDMARKS_3D' else 'mapped_keypoints_empties_parent', root)
         landmarks = {n: trajectory(n, v, frames, parent) for n, v in data['channels'][trajectory_channel].items()}
         rig, objects = native_skeleton(data, root) if native else legacy_skeleton(data, root, rest_pose)
+        markers = color_marker_objects(color_data, root) if color_data else {}
         scene.frame_set(int(frames[0]))
         result = dict(root=root, rig=rig, landmarks=landmarks,
-                      segments=objects if native else {}, targets={} if native else objects, data=data)
+                      segments=objects if native else {}, targets={} if native else objects, data=data,
+                      color_markers=markers)
         from .parquet_scene import build_scene
         build_scene(result)
         scene.frame_set(int(frames[0]))
