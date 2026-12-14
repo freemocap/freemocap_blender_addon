@@ -5,16 +5,13 @@ import numpy as np
 from pathlib import Path
 from typing import Union
 
+from ...utilities.video_files import video_paths
+
 
 def get_video_paths(path_to_video_folder: str) -> list[str]:
-    """Search the folder for 'mp4' files (case insensitive) and return them as a list"""
+    """Search the folder for 'mp4' and 'mkv' files (case insensitive) and return them as a list"""
     print(f"Searching for videos in {path_to_video_folder}")
-    list_of_video_paths = list(Path(path_to_video_folder).glob("*.mp4")) + list(
-        Path(path_to_video_folder).glob("*.MP4")
-    )
-    unique_list_of_video_paths = list(set(list_of_video_paths))
-    paths_as_str = [str(path) for path in unique_list_of_video_paths]
-    return paths_as_str
+    return [str(path) for path in video_paths(path_to_video_folder)]
 
 
 def add_videos_to_scene(videos_directory: str,

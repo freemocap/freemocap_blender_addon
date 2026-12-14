@@ -45,8 +45,10 @@ class ReferenceDataTests(unittest.TestCase):
         folder.mkdir()
         video = folder / 'camera.MP4'
         video.write_bytes(b'opaque movie fixture')
+        for name in ('take.cam1.annotated.mkv', 'take.cam1.annotated.csv', '.take.cam2.annotated.partial.mkv'):
+            (folder / name).write_bytes(b'opaque fixture')
         result = self.snapshot()
-        self.assertEqual(len(result['media']), 1)
+        self.assertEqual([Path(m['path']).name for m in result['media']], ['camera.MP4', 'take.cam1.annotated.mkv'])
         copy = Path(result['media'][0]['path'])
         self.assertNotEqual(copy, video)
         reference_data.verify_unchanged([result])
